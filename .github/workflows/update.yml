@@ -1,0 +1,59 @@
+name: 更新資料並部署網站
+
+on:
+  schedule:
+    - cron: "43 9 * * *"   # 每天台灣時間 17:43
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths-ignore: ["data/**", "README.md"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 測試解析程式
+        run: python tests/test_update.py
+      - name: 抓取官方最新資料
+        id: fetch
+        continue-on-error: true
+        run: python scripts/update_data.py
+      - name: 儲存新資料
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "更新資料 $(TZ=Asia/Taipei date +%F)" && git push)
+      - name: 準備網站檔案
+        run: mkdir _site && cp -r index.html dash.js map.js vendor data _site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: 所有來源都失敗時通知
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::error::所有官方資料來源都抓取失敗，網站沿用舊資料"
+          exit 1
