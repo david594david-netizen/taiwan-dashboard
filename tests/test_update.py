@@ -25,11 +25,6 @@ class Parsers(unittest.TestCase):
         self.assertEqual((t, m[-1]["cpi"], m[-1]["eatout"]), ("2026-11", "2.53", "3.16"))
         self.assertEqual({r["item"]: r["yoy"] for r in i}["交通及通訊"], "4.68")
 
-    def test_core_table(self):
-        # 同一系列的 CPI 銜接表，版面與核心物價表相同
-        rows = u.parse_core((FIX / "cpi_table_sample.xls").read_bytes())
-        self.assertEqual((len(rows), rows[-1]), (36, {"month": "2026-11", "core": "2.53"}))
-
     def test_income(self):
         names = [c for c in u.COUNTIES if c not in ("金門縣", "連江縣")]
         head = '"年","臺灣地區-元",' + ",".join(f'"{c}-元"' for c in names)

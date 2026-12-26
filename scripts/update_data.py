@@ -3,7 +3,6 @@
 來源
   人口、老人人口、出生、死亡：內政部戶政司開放資料 API（ODRP014、ODRP061）
   物價：主計總處消費者物價基本分類指數（政府資料開放平臺 6019）
-  核心物價：主計總處消費者物價指數（不含蔬果及能源）統計表
   每戶年所得：主計總處家庭收支調查（政府資料開放平臺 9418）
   房價負擔：內政部不動產資訊平台，每季 PDF
 """
@@ -236,38 +235,6 @@ def up_cpi(old):
     return new if new != old or before != read("cpi_month.csv") else None
 
 
-def parse_core(xls):
-    """主計總處「消費者物價指數(不含蔬果及能源)及其年增率」：每列一個民國年，欄位為 1 至 12 月。"""
-    import xlrd
-    for sheet in xlrd.open_workbook(file_contents=xls).sheets():
-        grid = [sheet.row_values(i) for i in range(sheet.nrows)]
-        title = sheet.name + "".join(str(c) for row in grid[:5] for c in row)
-        head = next((i for i, row in enumerate(grid[:8]) if str(row[0]).strip() in ("民國年", "年")), None)
-        if "年增率" not in title or head is None:
-            continue
-        cols = {m: j for m in range(1, 13) for j, c in enumerate(grid[head]) if str(c).strip() == f"{m}月"}
-        out = []
-        for row in grid[head + 1:]:
-            if isinstance(row[0], float) and row[0] > 60:
-                out += [{"month": f"{int(row[0]) + 1911}-{m:02d}", "core": f"{row[j]:.2f}"} for m, j in sorted(cols.items()) if isinstance(row[j], float)]
-        if len(cols) == 12 and len(out) > 36:
-            return out[-36:]
-    book = xlrd.open_workbook(file_contents=xls)
-    seen = [(sh.name, sh.nrows, sh.ncols, [sh.row_values(i) for i in [*range(min(6, sh.nrows)), *range(max(0, sh.nrows - 4), sh.nrows)]]) for sh in book.sheets()]
-    raise ValueError(f"核心物價檔格式改變：{seen}")
-
-
-def up_core(old):
-    rows = parse_core(get("https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpisplexvfe.xls"))
-    if any(abs(float(r["core"])) > 30 for r in rows):
-        raise ValueError("核心通膨率不合理")
-    before = read("cpi_core.csv")
-    write("cpi_core.csv", rows)
-    t = rows[-1]["month"]
-    new = f"{t[:4]}年{int(t[5:])}月"
-    return new if new != old or before != rows else None
-
-
 def parse_income(text):
     last = [r for r in csv.DictReader(io.StringIO(text)) if (r.get("年") or "").strip().isdigit()][-1]
     v = {k.replace("-元", ""): int(x) for k, x in last.items() if k.endswith("-元") and (x or "").strip()}
@@ -353,7 +320,7 @@ def up_housing(old):
     return None
 
 
-JOBS = {"population": up_population, "births": up_births, "rates": up_rates, "cpi": up_cpi, "core": up_core, "income": up_income, "housing": up_housing}
+JOBS = {"population": up_population, "births": up_births, "rates": up_rates, "cpi": up_cpi, "income": up_income, "housing": up_housing}
 
 
 def main():

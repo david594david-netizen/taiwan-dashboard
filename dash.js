@@ -1,6 +1,6 @@
 // 讀取 data/*.csv，資料到齊後呼叫各圖表的繪圖函式。
 window.dash = (() => {
-  const names = ['population', 'births', 'rates', 'housing', 'income', 'nation', 'cpi_month', 'cpi_core', 'cpi_item', 'updates'];
+  const names = ['population', 'births', 'rates', 'housing', 'income', 'nation', 'cpi_month', 'cpi_item', 'updates'];
   const data = {}, calcs = {}, draws = {};
   const get = id => {
     if (calcs[id]) {
