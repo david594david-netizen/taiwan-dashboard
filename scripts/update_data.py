@@ -242,7 +242,7 @@ def parse_core(xls):
     for sheet in xlrd.open_workbook(file_contents=xls).sheets():
         grid = [sheet.row_values(i) for i in range(sheet.nrows)]
         title = sheet.name + "".join(str(c) for row in grid[:5] for c in row)
-        head = next((i for i, row in enumerate(grid[:8]) if str(row[0]).strip() == "民國年"), None)
+        head = next((i for i, row in enumerate(grid[:8]) if str(row[0]).strip() in ("民國年", "年")), None)
         if "年增率" not in title or head is None:
             continue
         cols = {m: j for m in range(1, 13) for j, c in enumerate(grid[head]) if str(c).strip() == f"{m}月"}
