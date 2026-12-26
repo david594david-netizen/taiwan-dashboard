@@ -45,7 +45,7 @@ jobs:
           git add data
           git diff --cached --quiet || (git commit -m "更新資料 $(TZ=Asia/Taipei date +%F)" && git push)
       - name: 準備網站檔案
-        run: mkdir _site && cp -r index.html dash.js map.js vendor data enrollment _site/
+        run: mkdir _site && cp -r index.html dash.js map.js vendor data _site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
