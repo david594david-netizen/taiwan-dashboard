@@ -66,6 +66,11 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 .tw-upd td,.tw-upd th{text-align:start!important}
 @container (min-width:720px){.tw-nat{grid-template-columns:repeat(4,minmax(0,1fr))}.tw-three{grid-template-columns:repeat(3,minmax(0,1fr))}.tw-two{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
 @container (min-width:720px){.tw-half{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tw-def{margin:14px 0 0;border-top:1px solid var(--color-border-line)}
+.tw-def div{display:grid;gap:4px 28px;padding:14px 0;border-bottom:1px solid var(--color-border-line)}
+.tw-def dt{font-weight:700;font-size:17px;color:color-mix(in srgb,var(--teal) 75%,var(--color-fg))}
+.tw-def dd{margin:0;max-width:46em}.tw-def dd+dd{color:var(--color-fg-muted);font-size:15px}
+@container (min-width:720px){.tw-def div{grid-template-columns:200px minmax(0,1fr)}.tw-def dd{grid-column:2}}
 </style>
 </head>
 <body>
@@ -79,7 +84,7 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 
 <div class="tw-nat" id="nation-figures">
 <div><span>通膨率（CPI 年增率）</span><b data-draw="c-cpi">—</b><small>%，<span data-draw="c-mon">—</span></small></div>
-<div><span>外食費漲幅</span><b data-draw="c-eat">—</b><small>%，與前一年同月相比</small></div>
+<div><span>核心通膨率</span><b data-draw="c-core">—</b><small>%，<span data-draw="core-mon">—</span></small></div>
 <div><span>65 歲以上人口</span><b data-draw="n-e">—</b><small>人，<span data-draw="nper" data-k="elderly">—</span></small></div>
 <div><span>當月出生</span><b data-draw="n-b">—</b><small>人，<span data-draw="nper" data-k="births">—</span></small></div>
 <div><span>當月死亡</span><b data-draw="n-d">—</b><small>人，<span data-draw="nper" data-k="deaths">—</span></small></div>
@@ -88,6 +93,17 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <div><span>每戶年所得</span><b data-draw="n-i">—</b><small>元，<span data-draw="nper" data-k="income">—</span></small></div>
 </div>
 </header>
+
+<section class="tw-sec" id="definitions">
+<h2>這些數字代表什麼</h2>
+<dl class="tw-def">
+<div><dt>通膨率（CPI 年增率）</dt><dd>一般家庭購買的商品與服務，整體價格比前一年同月上漲多少。CPI 是消費者物價指數。</dd><dd>例如 2% 表示去年花 100 元買的東西，今年約要 102 元。2% 常被當作觀察物價的警戒線。</dd></div>
+<div><dt>核心通膨率</dt><dd>扣除蔬菜、水果和能源之後的通膨率。</dd><dd>蔬果價格受天氣影響，油電價格受國際行情影響，短期起伏大。扣除後較能看出物價的長期走勢。</dd></div>
+<div><dt>房價所得比</dt><dd>中位數住宅總價，除以家戶一年可支配所得的中位數，單位是倍。</dd><dd>例如 10 倍表示一般家庭要 10 年不吃不喝，才買得起一戶中等價位的住宅。數字越高，買房越吃力。</dd></div>
+<div><dt>房貸負擔率</dt><dd>中位數住宅的每月房貸，占家戶每月可支配所得中位數的百分比。以貸款七成、20 年本息平均攤還計算。</dd><dd>內政部的分級：未滿 30% 為可合理負擔，30% 至未滿 40% 為負擔能力略低，40% 至未滿 50% 為偏低，50% 以上為過低。</dd></div>
+<div><dt>每戶年所得</dt><dd>平均每戶家庭一整年的所得收入總計，包括薪資、經營事業、財產收入和各種補助等移轉收入。</dd><dd>這是扣除稅費和社會保險費之前的金額，所以比可支配所得高。它是平均數，容易被高所得家庭拉高，多數家庭會低於這個數字。</dd></div>
+</dl>
+</section>
 
 <section class="tw-sec" id="explore">
 <h2>選一項指標，看各縣市的差別</h2>
@@ -129,7 +145,7 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <section class="tw-sec" id="prices">
 <h2>物價與通膨</h2>
 <p><span data-draw="c-mon2">—</span>的物價比一年前上漲 <b data-draw="c-cpi2">—</b>%，漲最多的大類是<b data-draw="c-top">—</b>。</p>
-<p class="tw-mut">通膨率以消費者物價指數（CPI）年增率表示，也就是與前一年同月相比。外食費是一般家庭最常接觸的支出，一併列出比較。</p>
+<p class="tw-mut">通膨率以消費者物價指數（CPI）年增率表示，也就是與前一年同月相比。核心通膨率扣除蔬果及能源，較能看出長期趨勢。</p>
 <div class="tw-ln" data-draw="cpi" style="min-height:300px;margin-top:14px"></div>
 <div class="tw-three tw-half">
 <div id="price-groups"><h3>七大類漲幅，年增率 %</h3><div data-draw="cgrp" style="min-height:210px"></div></div>
@@ -298,28 +314,31 @@ dash.draw('upd',el=>{const d=src('updates');el.textContent=d?d3.max(d,r=>r.updat
 const last=()=>src('cpi_month')?.slice().sort((a,b)=>a.month<b.month?1:-1)[0];
 const mon=m=>`${m.slice(0,4)} 年 ${+m.slice(5)} 月`;
 for(const n of ['c-mon','c-mon2'])dash.draw(n,el=>{const l=last();el.textContent=l?mon(l.month):'—';});
-for(const [n,k] of [['c-cpi','cpi'],['c-cpi2','cpi'],['c-eat','eatout']])dash.draw(n,el=>{const l=last();if(!l){el.textContent='—';return;}el.replaceChildren(put(el,'cpi_month',k,'month='+l.month,d3.format('.2f')(+l[k])));});
+for(const [n,k] of [['c-cpi','cpi'],['c-cpi2','cpi']])dash.draw(n,el=>{const l=last();if(!l){el.textContent='—';return;}el.replaceChildren(put(el,'cpi_month',k,'month='+l.month,d3.format('.2f')(+l[k])));});
+const lastCore=()=>src('cpi_core')?.slice().sort((a,b)=>a.month<b.month?1:-1)[0];
+dash.draw('c-core',el=>{const l=lastCore();el.textContent=l?d3.format('.2f')(+l.core):'—';});
+dash.draw('core-mon',el=>{const l=lastCore();el.textContent=l?mon(l.month):'—';});
 dash.draw('c-top',el=>{const t=src('cpi_item')?.filter(d=>d.kind==='大類').sort((a,b)=>b.yoy-a.yoy)[0];el.replaceChildren(...(t?[t.item+'，上漲 ',put(el,'cpi_item','yoy','item='+encodeURIComponent(t.item),d3.format('.2f')(+t.yoy)),'%']:['—']));});
 const bars=(name,id,lab,keep)=>dash.draw(name,el=>{const g=src(id);if(!g){fail(el,id);return;}
   const v=g.filter(keep).sort((a,b)=>b.yoy-a.yoy),mx=d3.max(v,d=>Math.abs(+d.yoy));
   el.replaceChildren(...v.map(d=>{const r=document.createElement('div'),n=document.createElement('span'),c=document.createElement('div'),u=document.createElement('u'),s=document.createElement('strong');r.className='tw-b';n.textContent=d[lab];u.style.width=Math.abs(+d.yoy)/mx*100+'%';u.style.background=+d.yoy<0?'var(--cds-chart-muted)':'var(--teal)';c.append(u);s.append(put(s,id,'yoy',lab+'='+encodeURIComponent(d[lab]),f('elderly_share',+d.yoy)));r.append(n,c,s);return r;}));});
 bars('cgrp','cpi_item','item',d=>d.kind==='大類');bars('citem','cpi_item','item',d=>d.kind==='細項');
 dash.draw('cpi',el=>{const g=src('cpi_month');if(!g){fail(el,'cpi_month');return;}
-  const ALERT=2,v=g.map(d=>({m:d.month,cpi:+d.cpi,eatout:+d.eatout})).sort((a,b)=>a.m<b.m?-1:1).slice(-24),W=el.clientWidth||400,H=300,m={t:16,r:66,b:32,l:40};
-  el.replaceChildren();const X=d3.scalePoint().domain(v.map(d=>d.m)).range([m.l+8,W-m.r]),all=v.flatMap(d=>[d.cpi,d.eatout]),Y=d3.scaleLinear().domain([Math.min(0,d3.min(all)),Math.max(3,d3.max(all))]).nice().range([H-m.b,m.t]);
-  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','各月通膨率與外食費漲幅折線圖');
+  const C=new Map((src('cpi_core')||[]).map(d=>[d.month,+d.core])),ALERT=2,v=g.map(d=>({m:d.month,cpi:+d.cpi,core:C.get(d.month)??null})).sort((a,b)=>a.m<b.m?-1:1).slice(-24),W=el.clientWidth||400,H=300,m={t:16,r:66,b:32,l:40};
+  el.replaceChildren();const X=d3.scalePoint().domain(v.map(d=>d.m)).range([m.l+8,W-m.r]),all=v.flatMap(d=>[d.cpi,d.core]).filter(x=>x!=null),Y=d3.scaleLinear().domain([Math.min(0,d3.min(all)),Math.max(3,d3.max(all))]).nice().range([H-m.b,m.t]);
+  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','各月通膨率與核心通膨率折線圖');
   const st=s=>s.selectAll('text').style('font-size','13px').style('fill','var(--cds-text-secondary)').style('font-family','inherit');
   const step=Math.ceil(v.length/Math.max(3,Math.floor((W-m.l-m.r)/54)));
   const ax=svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(X).tickValues(v.map(d=>d.m).filter((d,i)=>(v.length-1-i)%step===0)).tickFormat(d=>+d.slice(5)===1?d.slice(0,4)+'/1':+d.slice(5)+' 月').tickSize(0).tickPadding(10));st(ax);ax.select('.domain').style('stroke','var(--cds-chart-axis)');
   const ay=svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(Y).ticks(5).tickFormat(d=>d+'%').tickSize(-(W-m.l-m.r+8)).tickPadding(6));st(ay);ay.select('.domain').remove();ay.selectAll('line').style('stroke','var(--cds-chart-grid)');
   svg.append('line').attr('x1',m.l).attr('x2',W-m.r+8).attr('y1',Y(ALERT)).attr('y2',Y(ALERT)).style('stroke','var(--cds-chart-reference)').style('stroke-dasharray','5 4');
   svg.append('text').attr('x',m.l+6).attr('y',Y(ALERT)-6).style('font-size','13px').style('fill','var(--cds-text-secondary)').text(`${ALERT}% 警戒線`);
-  const S2=[['cpi','通膨率','var(--teal)',3],['eatout','外食費','var(--ochre)',2]],e=v[v.length-1];
-  S2.forEach(([k,,c,w])=>{svg.append('path').attr('d',d3.line().x(d=>X(d.m)).y(d=>Y(d[k]))(v)).style('fill','none').style('stroke',c).style('stroke-width',w);svg.append('circle').attr('cx',X(e.m)).attr('cy',Y(e[k])).attr('r',4).style('fill',c);});
-  let y0=Y(e.cpi)+4,y1=Y(e.eatout)+4;if(Math.abs(y0-y1)<17){const mid=(y0+y1)/2,s=y0<=y1?1:-1;y0=mid-8.5*s;y1=mid+8.5*s;}
+  const S2=[['cpi','通膨率','var(--teal)',3],['core','核心','var(--ochre)',2]],e=v[v.length-1],ec=v.filter(d=>d.core!=null).pop()||e;
+  S2.forEach(([k,,c,w])=>{svg.append('path').attr('d',d3.line().defined(d=>d[k]!=null).x(d=>X(d.m)).y(d=>Y(d[k]))(v)).style('fill','none').style('stroke',c).style('stroke-width',w);const q=k==='core'?ec:e;if(q[k]!=null)svg.append('circle').attr('cx',X(q.m)).attr('cy',Y(q[k])).attr('r',4).style('fill',c);});
+  let y0=Y(e.cpi)+4,y1=Y(ec.core??e.cpi)+4;if(Math.abs(y0-y1)<17){const mid=(y0+y1)/2,s=y0<=y1?1:-1;y0=mid-8.5*s;y1=mid+8.5*s;}
   [[S2[0][1],y0,700],[S2[1][1],y1,400]].forEach(([t,y,w])=>svg.append('text').attr('x',W-m.r+10).attr('y',y).style('font-size','14px').style('font-weight',w).style('fill','var(--color-fg)').text(t));
   const t=document.createElement('div');t.className='tw-tip';t.hidden=true;el.append(t);
-  svg.on('pointermove',ev=>{const [x]=d3.pointer(ev,el),d=d3.least(v,q=>Math.abs(X(q.m)-x));t.hidden=false;t.replaceChildren(...[mon(d.m),`通膨率 ${d.cpi.toFixed(2)}%`,`外食費 ${d.eatout.toFixed(2)}%`].map(s=>{const n=document.createElement('div');n.textContent=s;return n;}));t.style.left=Math.max(0,Math.min(el.clientWidth-t.offsetWidth,X(d.m)+12))+'px';t.style.top='30px';}).on('pointerleave',()=>{t.hidden=true;});
+  svg.on('pointermove',ev=>{const [x]=d3.pointer(ev,el),d=d3.least(v,q=>Math.abs(X(q.m)-x));t.hidden=false;t.replaceChildren(...[mon(d.m),`通膨率 ${d.cpi.toFixed(2)}%`,`核心 ${d.core==null?'無資料':d.core.toFixed(2)+'%'}`].map(s=>{const n=document.createElement('div');n.textContent=s;return n;}));t.style.left=Math.max(0,Math.min(el.clientWidth-t.offsetWidth,X(d.m)+12))+'px';t.style.top='30px';}).on('pointerleave',()=>{t.hidden=true;});
 });
 dash.draw('upds',el=>{const g=src('updates');el.replaceChildren(...(g||[]).map(d=>{const tr=document.createElement('tr');tr.dataset.key=d.item;['item','period','updated','checked','status','freq','source'].forEach(k=>{const td=document.createElement('td');if(k==='source'&&/^https:\/\//.test(d.url||'')){const a=document.createElement('a');a.href=d.url;a.textContent=d.source;td.append(a);}else td.textContent=d[k]??'';tr.append(td);});return tr;}));});
 

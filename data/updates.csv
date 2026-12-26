@@ -3,5 +3,6 @@ population,各縣市人口與老人人口,2026年11月底,2026-12-26,2026-12-26,
 births,各縣市當月出生與死亡,2026年11月,2026-12-26,2026-12-26,正常,每月,內政部戶政司,https://www.ris.gov.tw/rs-opendata/api/Main/docs/v1
 rates,出生率與死亡率,2025年,2026-12-26,2026-12-26,正常,每年,內政部戶政司,https://www.ris.gov.tw/app/portal/346
 cpi,物價與通膨率,2026年11月,2026-12-26,2026-12-26,正常,每月,主計總處,https://data.gov.tw/dataset/6019
+core,核心通膨率,2026年11月,2026-12-26,2026-12-26,初始資料,每月,主計總處,https://www.stat.gov.tw/cp.aspx?n=2665
 income,每戶年所得,2025年,2026-12-26,2026-12-26,正常,每年,主計總處,https://data.gov.tw/dataset/9418
 housing,房價負擔,2026年第2季,2026-12-26,2026-12-26,抓取失敗，沿用舊資料,每季,內政部不動產資訊平台,https://pip.moi.gov.tw/Publicize/Info/E1050
