@@ -252,7 +252,9 @@ def parse_core(xls):
                 out += [{"month": f"{int(row[0]) + 1911}-{m:02d}", "core": f"{row[j]:.2f}"} for m, j in sorted(cols.items()) if isinstance(row[j], float)]
         if len(cols) == 12 and len(out) > 36:
             return out[-36:]
-    raise ValueError("核心物價檔格式改變")
+    book = xlrd.open_workbook(file_contents=xls)
+    seen = [(sh.name, sh.nrows, sh.ncols, [sh.row_values(i) for i in [*range(min(6, sh.nrows)), *range(max(0, sh.nrows - 4), sh.nrows)]]) for sh in book.sheets()]
+    raise ValueError(f"核心物價檔格式改變：{seen}")
 
 
 def up_core(old):
