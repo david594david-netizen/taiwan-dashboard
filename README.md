@@ -6,6 +6,10 @@
 
 網站：https://david594david-netizen.github.io/taiwan-dashboard/
 
+## 同一網站的其他網頁
+
+- [中部四縣市國高中職招生生源地圖](https://david594david-netizen.github.io/taiwan-dashboard/enrollment/)：南開科技大學教務處開發，檔案在 `enrollment/`
+
 ## 自動更新
 
 每天台灣時間 17:43 執行（`.github/workflows/update.yml`），GitHub 忙碌時可能延後。也可以隨時手動按 **Run workflow**。
