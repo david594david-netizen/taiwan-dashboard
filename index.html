@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>中華民國人口與民生儀表板</title>
-<meta name="description" content="22 縣市人口、老人人口、出生率、死亡率、房價負擔、每戶年所得與全國物價，每天自動查詢官方資料。">
+<meta name="description" content="22 縣市人口老化、出生死亡、平均壽命、主要死因、失業率、房價負擔、所得與全國物價，附歷年趨勢與資料下載，每天自動查詢官方資料。">
 <meta name="author" content="南開科技大學長照系 大衛林老師">
 <style>
 :root{color-scheme:light dark;--color-fg:light-dark(#18232e,#e8eef3);--color-fg-muted:light-dark(#566473,#a3b2c0);--color-bg:light-dark(#fff,#0f1a24);--color-panel:light-dark(#f3f6f8,#182632);--color-border-line:light-dark(#d5dde4,#2f4152);--cds-text-secondary:var(--color-fg-muted);--cds-chart-grid:light-dark(#e6ebef,#263746);--cds-chart-axis:light-dark(#a9b6c1,#50667a);--cds-chart-reference:light-dark(#7c8a97,#8ea0b0);--cds-chart-muted:light-dark(#9aa7b3,#6d8194);--cds-surface-popover:var(--color-bg);--cds-border:var(--color-border-line);--cds-shadow-popover:0 4px 14px #0003}
@@ -71,6 +71,22 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 .tw-def dt{font-weight:700;font-size:17px;color:color-mix(in srgb,var(--teal) 75%,var(--color-fg))}
 .tw-def dd{margin:0;max-width:46em}.tw-def dd+dd{color:var(--color-fg-muted);font-size:15px}
 @container (min-width:720px){.tw-def div{grid-template-columns:200px minmax(0,1fr)}.tw-def dd{grid-column:2}}
+.tw-tabs{position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;background:var(--color-bg);border-bottom:1px solid var(--color-border-line);padding-inline:max(10px,calc((100cqw - 1240px)/2 - 14px))}
+.tw-tabs a{flex:none;padding:13px 14px;font-size:16px;text-decoration:none;border-bottom:3px solid transparent}
+.tw-tabs a[aria-current]{font-weight:700;border-color:var(--teal)}
+.tw-tabs a:focus-visible,.tw-dl button:focus-visible{outline:3px solid var(--cds-chart-axis);outline-offset:-3px}
+.tw-key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin:4px 0 8px!important}.tw-key span{display:flex;align-items:center;gap:7px}
+.tw-key i{width:14px;height:14px;border-radius:3px}.tw-key .tw-tick{width:3px;border-radius:0;background:var(--color-fg)}
+.tw-cols{columns:1}.tw-cols .tw-b{break-inside:avoid}
+.tw-lf{display:grid;grid-template-columns:58px 44px minmax(0,1fr) 44px;gap:8px;align-items:center;min-height:27px;font-size:14px;font-variant-numeric:tabular-nums}
+.tw-lf div{position:relative;height:14px}.tw-lf u{position:absolute;top:6px;height:2px;background:var(--color-border-line)}
+.tw-lf i{position:absolute;top:1px;width:12px;height:12px;border-radius:50%;margin-left:-6px}.tw-lf s{position:absolute;top:0;width:3px;height:14px;margin-left:-1px;background:var(--color-fg)}
+.tw-cause td:first-child{white-space:normal;min-width:120px}
+.tw-dl{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+.tw-dl button{font:inherit;text-align:start;padding:12px 14px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:inherit;cursor:pointer}
+.tw-dl b{display:block}.tw-dl small{color:var(--color-fg-muted);font-size:13px}
+[hidden]{display:none!important}
+@container (min-width:720px){.tw-nat{grid-template-columns:repeat(5,minmax(0,1fr))!important}.tw-dl{grid-template-columns:repeat(4,minmax(0,1fr))}.tw-cols{columns:2;column-gap:40px}}
 </style>
 </head>
 <body>
@@ -80,7 +96,7 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <h1 id="title">中華民國人口與民生儀表板</h1>
 <p class="tw-by">南開科技大學長照系　大衛林老師　開發</p>
 <p id="lead">全國 <b data-draw="n-pop">—</b> 人，每 100 人有 <b data-draw="n-es">—</b> 位滿 65 歲。目前查看的「<b data-draw="mname">—</b>」，數值最高的是<b data-draw="top">—</b>，最低的是<b data-draw="bottom">—</b>。</p>
-<p class="tw-mut" style="margin-top:6px">網頁資料更新日期：<b data-draw="upd">—</b>。各項資料的統計期間不同，見<a href="#updates">資料更新紀錄</a>。</p>
+<p class="tw-mut" style="margin-top:6px">網頁資料更新日期：<b data-draw="upd">—</b>。各項資料的統計期間不同，見<a href="#data">資料更新紀錄</a>。</p>
 
 <div class="tw-nat" id="nation-figures">
 <div><span>通膨率（CPI 年增率）</span><b data-draw="c-cpi">—</b><small>%，<span data-draw="c-mon">—</span></small></div>
@@ -91,9 +107,13 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <div><span>房價所得比</span><b data-draw="n-pi">—</b><small>倍，<span data-draw="nper" data-k="price_income">—</span></small></div>
 <div><span>房貸負擔率</span><b data-draw="n-bu">—</b><small>%，<span data-draw="nper" data-k="burden">—</span></small></div>
 <div><span>每戶年所得</span><b data-draw="n-i">—</b><small>元，<span data-draw="nper" data-k="income">—</span></small></div>
+<div><span>平均壽命</span><b data-draw="n-life">—</b><small>歲，<span data-draw="nper" data-k="life">—</span></small></div>
+<div><span>失業率</span><b data-draw="n-un">—</b><small>%，<span data-draw="nper" data-k="unemployment">—</span></small></div>
 </div>
 </header>
 
+<nav class="tw-tabs" aria-label="分頁"><a href="#overview" aria-current=page>總覽</a><a href="#trend">歷年趨勢</a><a href="#aging">人口老化</a><a href="#health">壽命與死因</a><a href="#living">物價與就業</a><a href="#data">資料與下載</a></nav>
+<div class="tw-pane" id="overview">
 <section class="tw-sec" id="definitions">
 <h2>這些數字代表什麼</h2>
 <dl class="tw-def">
@@ -101,6 +121,8 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <div><dt>房價所得比</dt><dd>中位數住宅總價，除以家戶一年可支配所得的中位數，單位是倍。</dd><dd>例如 10 倍表示一般家庭要 10 年不吃不喝，才買得起一戶中等價位的住宅。數字越高，買房越吃力。</dd></div>
 <div><dt>房貸負擔率</dt><dd>中位數住宅的每月房貸，占家戶每月可支配所得中位數的百分比。以貸款七成、20 年本息平均攤還計算。</dd><dd>內政部的分級：未滿 30% 為可合理負擔，30% 至未滿 40% 為負擔能力略低，40% 至未滿 50% 為偏低，50% 以上為過低。</dd></div>
 <div><dt>每戶年所得</dt><dd>平均每戶家庭一整年的所得收入總計，包括薪資、經營事業、財產收入和各種補助等移轉收入。</dd><dd>這是扣除稅費和社會保險費之前的金額，所以比可支配所得高。它是平均數，容易被高所得家庭拉高，多數家庭會低於這個數字。</dd></div>
+<div><dt>平均壽命</dt><dd>假設一個人從出生起，各年齡的死亡風險都和今年一樣，平均可以活到幾歲。也稱為零歲平均餘命。</dd><dd>縣市數字由內政部合併三年資料編算，以減少年度波動。金門縣與連江縣沒有單獨編算。</dd></div>
+<div><dt>失業率</dt><dd>失業者占勞動力的百分比。勞動力是有工作和正在找工作的人，不包括學生、退休者等沒有找工作的人。</dd><dd>縣市數字每半年公布一次，來自抽樣調查。縣市之間差距常只有 0.1 至 0.2 個百分點，不宜過度解讀。</dd></div>
 </dl>
 </section>
 
@@ -117,6 +139,8 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <button class="tw-chip" data-m="price_income" aria-pressed="false">房價所得比</button>
 <button class="tw-chip" data-m="burden" aria-pressed="false">房貸負擔率</button>
 <button class="tw-chip" data-m="income_wan" aria-pressed="false">每戶年所得</button>
+<button class="tw-chip" data-m="life" aria-pressed="false">平均壽命</button>
+<button class="tw-chip" data-m="unemployment" aria-pressed="false">失業率</button>
 </div>
 <p class="tw-mut" data-def="population" hidden>戶籍人口，人，<span data-draw="per" data-k="population">—</span>。</p>
 <p class="tw-mut" data-def="elderly" hidden>滿 65 歲的戶籍人口，人，<span data-draw="per" data-k="population">—</span>。</p>
@@ -128,6 +152,8 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <p class="tw-mut" data-def="price_income" hidden>中位數住宅總價是家戶年可支配所得中位數的幾倍，可理解為不吃不喝幾年才買得起，<span data-draw="per" data-k="housing">—</span>。</p>
 <p class="tw-mut" data-def="burden" hidden>房貸月付額占家戶月可支配所得的百分比（貸款七成、20 年），<span data-draw="per" data-k="housing">—</span>。未滿 30% 為可合理負擔。</p>
 <p class="tw-mut" data-def="income_wan" hidden>平均每戶全年所得收入總計，萬元，<span data-draw="per" data-k="income">—</span>。這是扣除稅費與保險前的金額，不是可支配所得。</p>
+<p class="tw-mut" data-def="life" hidden>零歲平均餘命，歲，<span data-draw="per" data-k="life">—</span>。縣市數字由內政部合併三年資料編算。</p>
+<p class="tw-mut" data-def="unemployment" hidden>失業者占勞動力的百分比，<span data-draw="per" data-k="unemployment">—</span>。抽樣調查結果，縣市間的微小差距不宜過度解讀。</p>
 <div class="tw-two">
 <div id="map-card"><div class="tw-map" data-draw="map" style="min-height:420px"></div><div data-draw="legend"></div></div>
 <div id="rank-card"><div data-draw="rank" style="min-height:560px"></div><p class="tw-mut" style="margin-top:6px">點地圖或長條可選取縣市，結果顯示在下方比較表。</p></div>
@@ -140,7 +166,78 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <div class="tw-scroll"><table class="tw-cmp"><thead><tr><th>指標</th><th data-draw="hA">—</th><th data-draw="hB">—</th></tr></thead><tbody data-draw="cmp"></tbody></table></div>
 <p class="tw-mut" style="margin-top:8px">括號內是由高到低的名次。</p>
 </section>
-
+</div>
+<div class="tw-pane" id="trend" hidden>
+<section class="tw-sec" id="history">
+<h2>這些年怎麼變</h2>
+<p class="tw-mut">選兩個地區和一項指標，比較歷年走勢。</p>
+<div class="tw-pick"><label>地區一 <select class="dash-select" data-draw="regA" aria-label="地區一"></select></label><label>地區二 <select class="dash-select" data-draw="regB" aria-label="地區二"></select></label></div>
+<div class="tw-chips" role="group" aria-label="歷年指標">
+<button class="tw-chip" data-t="population" aria-pressed="false">人口</button>
+<button class="tw-chip" data-t="elderly_share" aria-pressed="false">老人比率</button>
+<button class="tw-chip" data-t="birth_rate" aria-pressed="true">出生率</button>
+<button class="tw-chip" data-t="death_rate" aria-pressed="false">死亡率</button>
+<button class="tw-chip" data-t="natural" aria-pressed="false">自然增加率</button>
+<button class="tw-chip" data-t="unemployment" aria-pressed="false">失業率</button>
+<button class="tw-chip" data-t="price_income" aria-pressed="false">房價所得比</button>
+<button class="tw-chip" data-t="burden" aria-pressed="false">房貸負擔率</button>
+</div>
+<p class="tw-mut" data-tdef="population" hidden>年底戶籍人口，以 2017 年為 100，方便比較大小不同的縣市。</p>
+<p class="tw-mut" data-tdef="elderly_share" hidden>年底滿 65 歲人口的百分比。虛線表示中間年份的縣市數字尚未收錄，只連接前後兩點。</p>
+<p class="tw-mut" data-tdef="birth_rate">粗出生率，每千人的出生登記數（‰）。</p>
+<p class="tw-mut" data-tdef="death_rate" hidden>粗死亡率，每千人的死亡登記數（‰）。</p>
+<p class="tw-mut" data-tdef="natural" hidden>粗出生率減粗死亡率（‰）。低於 0 表示死亡多於出生。</p>
+<p class="tw-mut" data-tdef="unemployment" hidden>全年平均失業率（%）。只公布上半年時，以上半年平均列出。</p>
+<p class="tw-mut" data-tdef="price_income" hidden>中位數住宅總價是家戶年可支配所得中位數的幾倍，每季。金門縣自 2023 年起才公布。</p>
+<p class="tw-mut" data-tdef="burden" hidden>房貸占家戶每月可支配所得的百分比，每季。</p>
+<div class="tw-ln" data-draw="trend" style="min-height:360px;margin-top:12px"></div>
+<p data-draw="trend-text"></p>
+</section>
+</div>
+<div class="tw-pane" id="aging" hidden>
+<section class="tw-sec" id="pyramid">
+<h2>人口金字塔</h2>
+<p class="tw-mut">各年齡層占該地區總人口的百分比，<span data-draw="per" data-k="population">—</span>。色塊是地區一，框線是地區二。</p>
+<div class="tw-pick"><label>地區一 <select class="dash-select" data-draw="regA" aria-label="地區一"></select></label><label>地區二 <select class="dash-select" data-draw="regB" aria-label="地區二"></select></label></div><p class="tw-key"><span><i style="background:var(--teal)"></i><b data-draw="nameA">—</b></span><span><i style="background:var(--ochre)"></i><b data-draw="nameB">—</b></span></p>
+<div class="tw-ln" data-draw="pyr" style="min-height:460px"></div>
+</section>
+<section class="tw-sec" id="structure">
+<h2>年齡結構與高齡細分</h2>
+<div class="tw-scroll"><table class="tw-cmp"><thead><tr><th>項目</th><th data-draw="nameA">—</th><th data-draw="nameB">—</th></tr></thead><tbody data-draw="ages"></tbody></table></div>
+<p class="tw-mut" style="margin-top:8px">老化指數是每 100 名兒童（0–14 歲）對應的老人數。扶老比是每 100 名青壯年（15–64 歲）對應的老人數。</p>
+</section>
+<section class="tw-sec" id="oldest">
+<h2>85 歲以上人口，各縣市比較</h2>
+<p class="tw-mut">占該縣市總人口的百分比。85 歲以上最可能需要長期照顧，是規劃照顧資源的重要參考。</p>
+<div class="tw-cols" data-draw="old85" style="min-height:300px;margin-top:12px"></div>
+</section>
+</div>
+<div class="tw-pane" id="health" hidden>
+<section class="tw-sec" id="life">
+<h2>平均壽命</h2>
+<p><span data-draw="per" data-k="life">—</span>全國平均壽命 <b data-draw="n-life">—</b> 歲，女性比男性多 <b data-draw="life-gap">—</b> 歲。</p>
+<p class="tw-key"><span><i style="background:var(--teal)"></i>男性</span><span><i style="background:var(--ochre)"></i>女性</span><span><i class="tw-tick"></i>全體</span></p>
+<div class="tw-two">
+<div><h3>各縣市，歲</h3><div data-draw="life-rank" style="min-height:420px"></div></div>
+<div><h3>全國歷年，歲</h3><div class="tw-ln" data-draw="life-trend" style="min-height:340px"></div></div>
+</div>
+</section>
+<section class="tw-sec" id="causes">
+<h2>主要死因</h2>
+<p class="tw-mut"><span data-draw="per" data-k="causes">—</span>，依死亡人數排序的前十項。死亡率是每十萬人口的死亡人數，沒有調整年齡，老人多的縣市自然較高。</p>
+<div class="tw-pick"><label>地區一 <select class="dash-select" data-draw="regA" aria-label="地區一"></select></label><label>地區二 <select class="dash-select" data-draw="regB" aria-label="地區二"></select></label></div>
+<div class="tw-scroll"><table class="tw-cause"><thead><tr><th>死因</th><th><span data-draw="nameA">—</span> 人數</th><th>占所有死亡</th><th><span data-draw="nameA">—</span> 死亡率</th><th><span data-draw="nameB">—</span> 死亡率</th></tr></thead><tbody data-draw="cause-rows"></tbody></table></div>
+</section>
+<section class="tw-sec" id="cause-history">
+<h2>單一死因的歷年變化</h2>
+<div class="tw-pick"><label>死因 <select class="dash-select" id="pick-cause" data-draw="cause-pick" aria-label="死因"></select></label></div>
+<p class="tw-key"><span><i style="background:var(--teal)"></i><b data-draw="nameA">—</b></span><span><i style="background:var(--ochre)"></i><b data-draw="nameB">—</b></span></p>
+<div class="tw-ln" data-draw="cause-trend" style="min-height:320px"></div>
+<p class="tw-mut">每十萬人口死亡人數，未調整年齡。人口少的縣市每年起伏較大。</p>
+<p class="tw-mut" style="margin-top:10px">如果您或身邊的人正感到痛苦，可以撥打安心專線 1925，24 小時免費。</p>
+</section>
+</div>
+<div class="tw-pane" id="living" hidden>
 <section class="tw-sec" id="prices">
 <h2>物價與通膨</h2>
 <p><span data-draw="c-mon2">—</span>的物價比一年前上漲 <b data-draw="c-cpi2">—</b>%，漲最多的大類是<b data-draw="c-top">—</b>。</p>
@@ -152,13 +249,14 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 </div>
 </section>
 
-<section class="tw-sec" id="relation">
-<h2>兩項指標有沒有關聯</h2>
-<div class="tw-pick"><label>橫軸 <select class="dash-select" id="pick-x"><option value="elderly_share">老人比率</option><option value="income_wan">每戶年所得</option><option value="birth_rate">出生率</option><option value="death_rate">死亡率</option><option value="price_income">房價所得比</option><option value="burden">房貸負擔率</option></select></label><label>縱軸 <select class="dash-select" id="pick-y"><option value="death_rate">死亡率</option><option value="elderly_share">老人比率</option><option value="income_wan">每戶年所得</option><option value="birth_rate">出生率</option><option value="price_income">房價所得比</option><option value="burden">房貸負擔率</option></select></label></div>
-<div class="tw-sc" data-draw="scatter" style="min-height:360px"></div>
-<p>皮爾森相關係數 r = <b data-draw="r">—</b>，共 <b data-draw="rn">—</b> 個縣市。<span class="tw-mut">以縣市為單位的相關不能推論到個人，也不代表因果；各指標的資料時間不同。</span></p>
+<section class="tw-sec" id="jobs">
+<h2>失業率</h2>
+<p class="tw-mut">全年平均，最新一點為<span data-draw="per" data-k="unemployment">—</span>。</p>
+<div class="tw-pick"><label>地區一 <select class="dash-select" data-draw="regA" aria-label="地區一"></select></label><label>地區二 <select class="dash-select" data-draw="regB" aria-label="地區二"></select></label></div><p class="tw-key"><span><i style="background:var(--teal)"></i><b data-draw="nameA">—</b></span><span><i style="background:var(--ochre)"></i><b data-draw="nameB">—</b></span></p>
+<div class="tw-ln" data-draw="jobs" style="min-height:300px"></div>
 </section>
-
+</div>
+<div class="tw-pane" id="data" hidden>
 <section class="tw-sec" id="all-data">
 <h2>全部縣市資料</h2>
 <p class="tw-mut">點欄位名稱排序。空白表示該縣市沒有公布或查不到。</p>
@@ -174,7 +272,32 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <th><button class="tw-sort" data-s="price_income" aria-pressed="false">房價所得比</button></th>
 <th><button class="tw-sort" data-s="burden" aria-pressed="false">房貸負擔率 %</button></th>
 <th><button class="tw-sort" data-s="income_wan" aria-pressed="false">每戶年所得（萬）</button></th>
+<th><button class="tw-sort" data-s="life" aria-pressed="false">平均壽命</button></th>
+<th><button class="tw-sort" data-s="unemployment" aria-pressed="false">失業率 %</button></th>
 </tr></thead><tbody data-draw="rows"></tbody></table></div>
+</section>
+
+<section class="tw-sec" id="relation">
+<h2>兩項指標有沒有關聯</h2>
+<div class="tw-pick"><label>橫軸 <select class="dash-select" id="pick-x"><option value="elderly_share">老人比率</option><option value="income_wan">每戶年所得</option><option value="birth_rate">出生率</option><option value="death_rate">死亡率</option><option value="price_income">房價所得比</option><option value="burden">房貸負擔率</option><option value="life">平均壽命</option><option value="unemployment">失業率</option></select></label><label>縱軸 <select class="dash-select" id="pick-y"><option value="death_rate">死亡率</option><option value="elderly_share">老人比率</option><option value="income_wan">每戶年所得</option><option value="birth_rate">出生率</option><option value="price_income">房價所得比</option><option value="burden">房貸負擔率</option><option value="life">平均壽命</option><option value="unemployment">失業率</option></select></label></div>
+<div class="tw-sc" data-draw="scatter" style="min-height:360px"></div>
+<p>皮爾森相關係數 r = <b data-draw="r">—</b>，共 <b data-draw="rn">—</b> 個縣市。<span class="tw-mut">以縣市為單位的相關不能推論到個人，也不代表因果；各指標的資料時間不同。</span></p>
+</section>
+
+<section class="tw-sec" id="downloads">
+<h2>下載資料</h2>
+<p class="tw-mut">CSV 檔，可用 Excel 開啟，也可匯入 SPSS。引用時請註明原始來源，並以各機關公布的數字為準。</p>
+<div class="tw-dl">
+<button data-f="all"><b>縣市指標總表</b><small>22 縣市的最新指標與名次</small></button>
+<button data-f="history"><b>歷年人口與出生死亡</b><small>2017 年起，每年</small></button>
+<button data-f="age"><b>年齡結構</b><small>五歲年齡組，分男女</small></button>
+<button data-f="causes"><b>主要死因</b><small>2016 年起，各縣市死亡人數</small></button>
+<button data-f="life"><b>平均壽命</b><small>各縣市，分男女</small></button>
+<button data-f="unemployment"><b>失業率</b><small>2015 年起，各縣市</small></button>
+<button data-f="housing_history"><b>房價負擔</b><small>2016 年第 3 季起，每季</small></button>
+<button data-f="cpi_month"><b>物價</b><small>近 36 個月年增率</small></button>
+</div>
+<p id="dl-msg" class="tw-mut" role="status" style="margin-top:8px"></p>
 </section>
 
 <section class="tw-sec" id="updates">
@@ -190,161 +313,17 @@ body{margin:0;background:var(--color-bg);font-family:"Noto Sans TC","PingFang TC
 <li>房價所得比與房貸負擔率由內政部每季公布，連江縣未列；澎湖縣與金門縣交易樣本少，數值波動較大。</li>
 <li>每戶年所得是家庭收支調查的平均每戶所得收入總計，不是可支配所得。調查未提供金門縣與連江縣。</li>
 <li>主計總處沒有公布 22 縣市各自的物價，所以物價只有全國數字。近三個月的物價資料可能會修正。</li>
+<li>歷年老人比率：各縣市 2023 與 2024 年底、部分縣市 2025 年底的數字尚未收錄，圖上以虛線連接。</li>
+<li>平均壽命：全國為單年數字，縣市為三年合併數字，兩者不完全可比。</li>
+<li>主要死因依衛生福利部死因統計整理，列出 15 項；死亡率以年中人口計算，未調整年齡，與衛生福利部的標準化死亡率不同。歷年人口自 2017 年底開始收錄，所以死亡率從 2018 年開始。</li>
+<li>失業率取自主計總處人力資源調查，不含金門縣與連江縣。</li>
 </ul></details>
-<footer class="tw-foot" id="credit"><p>南開科技大學長照系　大衛林老師　開發</p><p>資料取自內政部與主計總處公開統計，來源見「資料更新紀錄」。</p></footer>
+</div>
+<footer class="tw-foot" id="credit"><p>南開科技大學長照系　大衛林老師　開發</p><p>資料取自內政部、主計總處與衛生福利部公開統計，來源見「資料更新紀錄」。</p></footer>
 </div>
 <script src="vendor/d3.min.js"></script>
 <script src="map.js"></script>
 <script src="dash.js"></script>
-<script>
-{
-const KEYS=['population','elderly','elderly_share','birth_rate','death_rate','natural','births','price_income','burden','income_wan'];
-const FMT={population:['人口數','人',0],elderly:['老人人口數','人',0],elderly_share:['老人比率','%',2],birth_rate:['出生率','‰',2],death_rate:['死亡率','‰',2],natural:['自然增加率','‰',2],births:['當月出生數','人',0],price_income:['房價所得比','倍',2],burden:['房貸負擔率','%',2],income_wan:['每戶年所得','萬元',1]};
-const REF={elderly_share:1,birth_rate:1,death_rate:1,price_income:1,burden:1};
-const f=(k,v)=>v==null?'—':d3.format(',.'+FMT[k][2]+'f')(v).replace('−','-');
-
-dash.calc('all',{inputs:['population','births','rates','housing','income'],fn:(population,births,rates,housing,income)=>{
-  const num=v=>v==null||v===''?null:+v,by=a=>new Map(a.map(r=>[r.county,r])),B=by(births),V=by(rates),H=by(housing),I=by(income);
-  const rows=population.map(p=>{const v=V.get(p.county)||{},h=H.get(p.county)||{},b=num(v.birth_rate),d=num(v.death_rate),inc=num(I.get(p.county)?.income);
-    return {county:p.county,population:+p.population,elderly:+p.elderly,elderly_share:+p.elderly_share,birth_rate:b,death_rate:d,natural:b==null||d==null?null:Math.round((b-d)*100)/100,births:num(B.get(p.county)?.births),price_income:num(h.price_income),burden:num(h.burden),income_wan:inc==null?null:Math.round(inc/1000)/10};});
-  for(const k of KEYS)for(const r of rows)r[k+'_rank']=r[k]==null?null:1+rows.filter(o=>o[k]!=null&&o[k]>r[k]).length;
-  return rows;}});
-dash.calc('corr',{inputs:['all'],title:'指標間的相關係數',description:'各縣市兩兩指標的皮爾森相關係數，缺值的縣市不計。',
-fn:(all)=>{const ks=['elderly_share','income_wan','birth_rate','death_rate','price_income','burden'],out=[];
-  for(const x of ks)for(const y of ks){const p=(all||[]).filter(r=>r[x]!=null&&r[y]!=null),n=p.length;if(!n)continue;
-    const mx=p.reduce((s,r)=>s+r[x],0)/n,my=p.reduce((s,r)=>s+r[y],0)/n;let a=0,b=0,c=0;
-    for(const r of p){a+=(r[x]-mx)*(r[y]-my);b+=(r[x]-mx)**2;c+=(r[y]-my)**2;}
-    out.push({pair:x+'~'+y,r:Math.round(a/Math.sqrt(b*c)*100)/100,n});}
-  return out;}});
-
-let M='elderly_share',A='南投縣',B='臺北市',S='population',desc=true;
-const rows=()=>{const g=dash.data('all');return g.status==='ok'&&g.data?g.data:null;};
-const fail=(el,id)=>{el.textContent=dash.data(id).status==='error'?'資料載入失敗，請重新整理。':'—';};
-const mark=()=>{};
-const redraw=(...n)=>n.forEach(x=>dash.draw(x));
-const pick=c=>{if(c===B)B=A;A=c;redraw('map','rank','selA','selB','hA','hB','cmp','scatter');};
-const shade=(rs,k)=>{const v=rs.map(r=>r[k]).filter(x=>x!=null),big=k==='population'||k==='elderly'||k==='births';
-  const s=(big?d3.scaleSqrt():d3.scaleLinear()).domain(k==='natural'?[d3.max(v),d3.min(v)]:d3.extent(v)).range([12,100]);
-  return x=>x==null?'var(--color-border-line)':`color-mix(in srgb, var(--teal) ${s(x).toFixed(0)}%, var(--color-bg))`;};
-const tip=(box,el,ev,r,ks)=>{const [x,y]=d3.pointer(ev,box);el.hidden=false;el.replaceChildren();
-  const h=document.createElement('b');h.textContent=r.county;el.append(h);
-  ks.forEach(k=>{const d=document.createElement('div');d.textContent=`${FMT[k][0]} ${r[k]==null?'無資料':f(k,r[k])+' '+FMT[k][1]}`;el.append(d);});
-  const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(0,Math.min(box.clientWidth-w,x+14))+'px';el.style.top=Math.max(0,Math.min(box.clientHeight-hh,y+14))+'px';};
-
-const nat=(name,key,fmt)=>dash.draw(name,el=>{const g=dash.data('nation');const r=g.status==='ok'&&g.data.find(d=>d.key===key);el.textContent=r?d3.format(fmt)(+r.value):'—';});
-nat('n-pop','population',',');nat('n-es','elderly_share','.2f');nat('n-e','elderly',',');nat('n-b','births',',');nat('n-d','deaths',',');nat('n-pi','price_income','.2f');nat('n-bu','burden','.2f');nat('n-i','income',',');
-
-dash.draw('mname',el=>{el.textContent=FMT[M][0];});
-const ends=(name,hi)=>dash.draw(name,el=>{const rs=rows();if(!rs){el.textContent='—';return;}
-  const v=rs.filter(r=>r[M]!=null).sort((a,b)=>hi?b[M]-a[M]:a[M]-b[M])[0];
-  const s=document.createElement('span');mark(s,M,v.county);s.textContent=f(M,v[M]);el.replaceChildren(v.county+' ',s,' '+FMT[M][1]);});
-ends('top',true);ends('bottom',false);
-
-dash.draw('map',el=>{const rs=rows();if(!rs){fail(el,'all');return;}
-  el.replaceChildren();const W=el.clientWidth||400,k=422/W;
-  const by=new Map(rs.map(r=>[r.county,r])),col=shade(rs,M);
-  const svg=d3.select(el).append('svg').attr('viewBox','24 0 422 602').attr('role','img').attr('aria-label',`各縣市${FMT[M][0]}地圖，數值同旁邊的排行`);
-  const t=document.createElement('div');t.className='tw-tip';t.hidden=true;el.append(t);
-  const data=(window.TW_MAP||[]).map(d=>({...d,county:d.n.replace('台','臺')}));
-  const sel=d=>d.county===A||d.county===B;
-  svg.selectAll('path').data(data.slice().sort((a,b)=>sel(a)-sel(b))).join('path').attr('d',d=>d.d).style('fill',d=>col(by.get(d.county)?.[M]))
-    .style('stroke',d=>sel(d)?'var(--color-fg)':null).style('stroke-width',d=>sel(d)?2.2*k:null)
-    .on('pointermove',(ev,d)=>by.get(d.county)&&tip(el,t,ev,by.get(d.county),[M])).on('pointerleave',()=>{t.hidden=true;}).on('click',(ev,d)=>pick(d.county));
-  const skip=new Set(['臺北市','基隆市','新竹市','嘉義市']);
-  svg.selectAll('text').data(data.filter(d=>!skip.has(d.county)||sel(d))).join('text').attr('x',d=>d.c[0]).attr('y',d=>d.c[1]+4*k+(d.county==='新北市'?22:0)).style('font-size',13*k+'px').style('stroke-width',3*k+'px').style('font-weight',d=>sel(d)?700:400).text(d=>d.county.slice(0,-1));
-});
-dash.draw('legend',el=>{const rs=rows();if(!rs){el.textContent='';return;}
-  const v=rs.map(r=>r[M]).filter(x=>x!=null).sort((a,b)=>M==='natural'?b-a:a-b);
-  const d=document.createElement('div');d.className='tw-leg';const i=document.createElement('i');i.style.background=`linear-gradient(90deg, color-mix(in srgb, var(--teal) 12%, var(--color-bg)), var(--teal))`;
-  const miss=rs.filter(r=>r[M]==null).map(r=>r.county);
-  d.append(f(M,v[0]),i,f(M,v[v.length-1])+' '+FMT[M][1]);el.replaceChildren(d);
-  if(miss.length){const p=document.createElement('p');p.className='tw-mut';p.textContent='灰色為無資料：'+miss.join('、');el.append(p);}});
-dash.draw('rank',el=>{const rs=rows();if(!rs){fail(el,'all');return;}
-  const v=rs.slice().sort((a,b)=>(a[M]==null)-(b[M]==null)||b[M]-a[M]),mx=d3.max(v,r=>Math.abs(r[M]??0)),col=shade(rs,M);
-  el.replaceChildren(...v.map(r=>{const b=document.createElement('button');b.type='button';b.className='tw-row'+(r.county===A||r.county===B?' on':'');
-    const e=document.createElement('em'),n=document.createElement('span'),c=document.createElement('div'),u=document.createElement('u'),s=document.createElement('strong');
-    e.textContent=r[M+'_rank']??'';n.textContent=r.county;u.style.width=(r[M]==null?0:Math.abs(r[M])/mx*100)+'%';u.style.background=r.county===A||r.county===B?'var(--color-fg)':'var(--teal)';c.append(u);
-    s.textContent=r[M]==null?'無資料':f(M,r[M]);if(r[M]!=null)mark(s,M,r.county);b.append(e,n,c,s);b.onclick=()=>pick(r.county);return b;}));
-  const g=dash.data('nation'),q=REF[M]&&g.status==='ok'&&g.data.find(d=>d.key===M);
-  if(q){const p=document.createElement('p');p.className='tw-mut';p.style.marginTop='8px';const s=document.createElement('b');s.textContent=f(M,+q.value);p.append('全國 ',s,' '+FMT[M][1]);el.append(p);}});
-
-const chooser=(name,get,set)=>dash.draw(name,el=>{const rs=rows();el.replaceChildren(...(rs||[]).map(r=>r.county).map(c=>new Option(c)));el.value=get();el.onchange=()=>{set(el.value);redraw('map','rank','hA','hB','cmp','scatter');};});
-chooser('selA',()=>A,v=>{A=v;});chooser('selB',()=>B,v=>{B=v;});
-dash.draw('hA',el=>{el.textContent=A;});dash.draw('hB',el=>{el.textContent=B;});
-dash.draw('cmp',el=>{const rs=rows();if(!rs){el.replaceChildren();return;}
-  const a=rs.find(r=>r.county===A),b=rs.find(r=>r.county===B);
-  el.replaceChildren(...KEYS.map(k=>{const tr=document.createElement('tr'),h=document.createElement('td');h.textContent=`${FMT[k][0]}（${FMT[k][1]}）`;tr.append(h);
-    const hi=a[k]!=null&&b[k]!=null?Math.max(a[k],b[k]):null;
-    for(const r of [a,b]){const td=document.createElement('td');if(r[k]==null)td.textContent='無資料';else{const s=document.createElement('span'),m=document.createElement('small'),q=document.createElement('span');mark(s,k,r.county);s.textContent=f(k,r[k]);if(r[k]===hi)s.style.fontWeight=700;mark(q,k+'_rank',r.county);q.textContent=r[k+'_rank'];m.append('（',q,'）');td.append(s,m);}tr.append(td);}
-    return tr;}));});
-
-const val=(id,d)=>document.querySelectorAll('#'+id)[0]?.value||d;
-const XY=()=>[val('pick-x','elderly_share'),val('pick-y','death_rate')];
-dash.draw('scatter',el=>{const rs=rows();if(!rs){fail(el,'all');return;}
-  el.replaceChildren();const [x,y]=XY(),W=el.clientWidth||400,H=Math.min(460,Math.max(340,W*.55)),m={t:26,r:22,b:44,l:50};
-  const v=rs.filter(r=>r[x]!=null&&r[y]!=null),X=d3.scaleLinear().domain(d3.extent(v,r=>r[x])).nice().range([m.l,W-m.r]),Y=d3.scaleLinear().domain(d3.extent(v,r=>r[y])).nice().range([H-m.b,m.t]);
-  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label',`${FMT[x][0]}與${FMT[y][0]}的散布圖，每點一個縣市`);
-  const ax=(g)=>{g.selectAll('text').style('font-size','13px').style('fill','var(--cds-text-secondary)').style('font-family','inherit');g.select('.domain').style('stroke','var(--cds-chart-axis)');g.selectAll('.tick line').style('stroke','var(--cds-chart-grid)');};
-  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(X).ticks(Math.min(7,W/80)).tickSize(-(H-m.t-m.b)).tickPadding(8)).call(ax);
-  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(Y).ticks(6).tickSize(-(W-m.l-m.r)).tickPadding(8)).call(ax);
-  const lab=(t,a,b,c)=>svg.append('text').attr('x',a).attr('y',b).attr('text-anchor',c).style('font-size','13px').style('fill','var(--color-fg)').text(t);
-  lab(`${FMT[y][0]}（${FMT[y][1]}）`,4,14,'start');lab(`${FMT[x][0]}（${FMT[x][1]}）`,W-m.r,H-4,'end');
-  const t=document.createElement('div');t.className='tw-tip';t.hidden=true;el.append(t);
-  const on=r=>r.county===A||r.county===B,used=[];
-  svg.append('g').selectAll('circle').data(v.slice().sort((a,b)=>on(a)-on(b))).join('circle').attr('cx',r=>X(r[x])).attr('cy',r=>Y(r[y])).attr('r',r=>on(r)?8:6).style('fill',r=>on(r)?'var(--color-fg)':'var(--teal)').style('stroke','var(--color-bg)').style('cursor','pointer')
-    .on('pointermove',(ev,r)=>tip(el,t,ev,r,x===y?[x]:[x,y])).on('pointerleave',()=>{t.hidden=true;}).on('click',(ev,r)=>pick(r.county));
-  for(const r of v.slice().sort((a,b)=>on(b)-on(a))){const px=X(r[x]),py=Y(r[y]),left=px+56>W-m.r,q=[left?px-52:px+8,py-9,left?px-8:px+52,py+9];
-    if(used.some(u=>q[0]<u[2]&&q[2]>u[0]&&q[1]<u[3]&&q[3]>u[1])||v.some(o=>o!==r&&X(o[x])>q[0]-6&&X(o[x])<q[2]+4&&Math.abs(Y(o[y])-py)<12))continue;used.push(q);
-    lab(r.county,left?px-10:px+10,py+5,left?'end':'start').style('pointer-events','none').style('font-weight',on(r)?700:400);}
-});
-const corr=(name,k)=>dash.draw(name,el=>{const g=dash.data('corr'),p=XY().join('~'),r=g.status==='ok'&&g.data?.find(d=>d.pair===p);const s=document.createElement('span');if(!r){el.textContent='—';return;}mark(s,k,p,'corr');s.textContent=k==='r'?r.r.toFixed(2):r.n;el.replaceChildren(s);});
-corr('r','r');corr('rn','n');
-
-dash.draw('rows',el=>{const rs=rows();if(!rs){el.replaceChildren();return;}
-  const ks=KEYS;
-  el.replaceChildren(...rs.slice().sort((a,b)=>(a[S]==null)-(b[S]==null)||(desc?b[S]-a[S]:a[S]-b[S])).map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.county;
-    const c=document.createElement('td');c.textContent=r.county;tr.append(c);ks.forEach(k=>{const td=document.createElement('td');td.textContent=r[k]==null?'':f(k,r[k]);tr.append(td);});return tr;}));});
-
-const src=id=>{const g=dash.data(id);return g.status==='ok'?g.data:null;};
-const put=(el,id,k,w,t)=>{const s=document.createElement('span');s.textContent=t;return s;};
-dash.draw('per',el=>{el.textContent=src('updates')?.find(d=>d.key===el.dataset.k)?.period??'—';});
-dash.draw('nper',el=>{el.textContent=src('nation')?.find(d=>d.key===el.dataset.k)?.period??'—';});
-dash.draw('upd',el=>{const d=src('updates');el.textContent=d?d3.max(d,r=>r.updated):'—';});
-const last=()=>src('cpi_month')?.slice().sort((a,b)=>a.month<b.month?1:-1)[0];
-const mon=m=>`${m.slice(0,4)} 年 ${+m.slice(5)} 月`;
-for(const n of ['c-mon','c-mon2'])dash.draw(n,el=>{const l=last();el.textContent=l?mon(l.month):'—';});
-for(const [n,k] of [['c-cpi','cpi'],['c-cpi2','cpi'],['c-eat','eatout']])dash.draw(n,el=>{const l=last();if(!l){el.textContent='—';return;}el.replaceChildren(put(el,'cpi_month',k,'month='+l.month,d3.format('.2f')(+l[k])));});
-dash.draw('c-top',el=>{const t=src('cpi_item')?.filter(d=>d.kind==='大類').sort((a,b)=>b.yoy-a.yoy)[0];el.replaceChildren(...(t?[t.item+'，上漲 ',put(el,'cpi_item','yoy','item='+encodeURIComponent(t.item),d3.format('.2f')(+t.yoy)),'%']:['—']));});
-const bars=(name,id,lab,keep)=>dash.draw(name,el=>{const g=src(id);if(!g){fail(el,id);return;}
-  const v=g.filter(keep).sort((a,b)=>b.yoy-a.yoy),mx=d3.max(v,d=>Math.abs(+d.yoy));
-  el.replaceChildren(...v.map(d=>{const r=document.createElement('div'),n=document.createElement('span'),c=document.createElement('div'),u=document.createElement('u'),s=document.createElement('strong');r.className='tw-b';n.textContent=d[lab];u.style.width=Math.abs(+d.yoy)/mx*100+'%';u.style.background=+d.yoy<0?'var(--cds-chart-muted)':'var(--teal)';c.append(u);s.append(put(s,id,'yoy',lab+'='+encodeURIComponent(d[lab]),f('elderly_share',+d.yoy)));r.append(n,c,s);return r;}));});
-bars('cgrp','cpi_item','item',d=>d.kind==='大類');bars('citem','cpi_item','item',d=>d.kind==='細項');
-dash.draw('cpi',el=>{const g=src('cpi_month');if(!g){fail(el,'cpi_month');return;}
-  const ALERT=2,v=g.map(d=>({m:d.month,cpi:+d.cpi,eatout:+d.eatout})).sort((a,b)=>a.m<b.m?-1:1).slice(-24),W=el.clientWidth||400,H=300,m={t:16,r:66,b:32,l:40};
-  el.replaceChildren();const X=d3.scalePoint().domain(v.map(d=>d.m)).range([m.l+8,W-m.r]),all=v.flatMap(d=>[d.cpi,d.eatout]),Y=d3.scaleLinear().domain([Math.min(0,d3.min(all)),Math.max(3,d3.max(all))]).nice().range([H-m.b,m.t]);
-  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','各月通膨率與外食費漲幅折線圖');
-  const st=s=>s.selectAll('text').style('font-size','13px').style('fill','var(--cds-text-secondary)').style('font-family','inherit');
-  const step=Math.ceil(v.length/Math.max(3,Math.floor((W-m.l-m.r)/54)));
-  const ax=svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(X).tickValues(v.map(d=>d.m).filter((d,i)=>(v.length-1-i)%step===0)).tickFormat(d=>+d.slice(5)===1?d.slice(0,4)+'/1':+d.slice(5)+' 月').tickSize(0).tickPadding(10));st(ax);ax.select('.domain').style('stroke','var(--cds-chart-axis)');
-  const ay=svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(Y).ticks(5).tickFormat(d=>d+'%').tickSize(-(W-m.l-m.r+8)).tickPadding(6));st(ay);ay.select('.domain').remove();ay.selectAll('line').style('stroke','var(--cds-chart-grid)');
-  svg.append('line').attr('x1',m.l).attr('x2',W-m.r+8).attr('y1',Y(ALERT)).attr('y2',Y(ALERT)).style('stroke','var(--cds-chart-reference)').style('stroke-dasharray','5 4');
-  svg.append('text').attr('x',m.l+6).attr('y',Y(ALERT)-6).style('font-size','13px').style('fill','var(--cds-text-secondary)').text(`${ALERT}% 警戒線`);
-  const S2=[['cpi','通膨率','var(--teal)',3],['eatout','外食費','var(--ochre)',2]],e=v[v.length-1];
-  S2.forEach(([k,,c,w])=>{svg.append('path').attr('d',d3.line().x(d=>X(d.m)).y(d=>Y(d[k]))(v)).style('fill','none').style('stroke',c).style('stroke-width',w);svg.append('circle').attr('cx',X(e.m)).attr('cy',Y(e[k])).attr('r',4).style('fill',c);});
-  let y0=Y(e.cpi)+4,y1=Y(e.eatout)+4;if(Math.abs(y0-y1)<17){const mid=(y0+y1)/2,s=y0<=y1?1:-1;y0=mid-8.5*s;y1=mid+8.5*s;}
-  [[S2[0][1],y0,700],[S2[1][1],y1,400]].forEach(([t,y,w])=>svg.append('text').attr('x',W-m.r+10).attr('y',y).style('font-size','14px').style('font-weight',w).style('fill','var(--color-fg)').text(t));
-  const t=document.createElement('div');t.className='tw-tip';t.hidden=true;el.append(t);
-  svg.on('pointermove',ev=>{const [x]=d3.pointer(ev,el),d=d3.least(v,q=>Math.abs(X(q.m)-x));t.hidden=false;t.replaceChildren(...[mon(d.m),`通膨率 ${d.cpi.toFixed(2)}%`,`外食費 ${d.eatout.toFixed(2)}%`].map(s=>{const n=document.createElement('div');n.textContent=s;return n;}));t.style.left=Math.max(0,Math.min(el.clientWidth-t.offsetWidth,X(d.m)+12))+'px';t.style.top='30px';}).on('pointerleave',()=>{t.hidden=true;});
-});
-dash.draw('upds',el=>{const g=src('updates');el.replaceChildren(...(g||[]).map(d=>{const tr=document.createElement('tr');tr.dataset.key=d.item;['item','period','updated','checked','status','freq','source'].forEach(k=>{const td=document.createElement('td');if(k==='source'&&/^https:\/\//.test(d.url||'')){const a=document.createElement('a');a.href=d.url;a.textContent=d.source;td.append(a);}else td.textContent=d[k]??'';tr.append(td);});return tr;}));});
-
-dash.start();
-
-const chips=document.querySelectorAll('.tw-chip'),defs=document.querySelectorAll('[data-def]'),sorts=document.querySelectorAll('.tw-sort');
-chips.forEach(b=>b.addEventListener('click',()=>{M=b.dataset.m;chips.forEach(c=>c.setAttribute('aria-pressed',c===b));defs.forEach(d=>{d.hidden=d.dataset.def!==M;});redraw('mname','top','bottom','map','legend','rank');}));
-sorts.forEach(b=>b.addEventListener('click',()=>{desc=S===b.dataset.s?!desc:true;S=b.dataset.s;sorts.forEach(c=>c.setAttribute('aria-pressed',c===b));redraw('rows');}));
-document.querySelectorAll('#pick-x,#pick-y').forEach(s=>s.addEventListener('change',()=>redraw('scatter','r','rn')));
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>

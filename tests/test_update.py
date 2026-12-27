@@ -1,4 +1,4 @@
-import contextlib, io, json, sys, tempfile, unittest
+import contextlib, io, json, sys, tempfile, unittest, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -9,7 +9,9 @@ FIX = ROOT / "tests" / "fixtures"
 
 def village(county, ym, **kw):
     r = {"statistic_yyymm": ym, "site_id": county + "測試區", "people_total": "1000000", "birth_total": "400", "death_m": "500", "death_f": "400"}
+    r.update({f"people_age_{a:03d}_{s}": "0" for a in range(65) for s in "mf"})
     r.update({k: "2000" for k in u.OLD_KEYS})
+    r["people_age_030_m"] = str(1000000 - 2000 * len(u.OLD_KEYS))
     r.update(kw)
     return r
 
@@ -30,6 +32,35 @@ class Parsers(unittest.TestCase):
         head = '"年","臺灣地區-元",' + ",".join(f'"{c}-元"' for c in names)
         y, v = u.parse_income(head + '\n"2025","1529000",' + ",".join('"1000000"' for _ in names) + "\n")
         self.assertEqual((y, v["臺灣地區"], v["嘉義市"]), (2025, 1529000, 1000000))
+
+
+    def test_causes(self):
+        rows = u.parse_causes((FIX / "causes_sample.zip").read_bytes())
+        d = {(r["county"], r["cause"]): r["deaths"] for r in rows}
+        # 與衛福部 114 年公布的總數及癌症死亡人數相符
+        self.assertEqual((d["全國", "所有死因"], d["全國", "惡性腫瘤（癌症）"]), (199576, 54838))
+        self.assertEqual(sum(d[c, "所有死因"] for c in u.COUNTIES), 199576)
+
+    def test_unemployment(self):
+        area = [c for c in u.COUNTIES if c not in ("金門縣", "連江縣")]
+        def row(t, v):
+            f = lambda n: f"<{n}_X_百分比>{v}</{n}_X_百分比>" if v else f"<{n}_X_百分比/>"
+            return f"<縣市別失業率><年月別_Year_and_month>{t}</年月別_Year_and_month>" + "".join(map(f, ["臺灣地區", "北部地區", *area, "臺中縣"])) + "</縣市別失業率>"
+        xml = "<DataCollection>" + "".join(row(y, 3.5) + row(f"{y}Jan.-June", 3.4) + row(f"{y}July-Dec.", 3.6) for y in range(2014, 2026)) + row("2026", "") + row("2026Jan.-June", 3.3) + "</DataCollection>"
+        d = u.parse_unemployment(xml)
+        self.assertEqual((len(d), d[0][0], d[-1][0], d[-1][1]["全國"]), (12, "2015", "2026上半年", 3.3))
+
+    def test_life(self):
+        T = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+        areas = ["全國", "臺灣地區"] + [c for c in u.COUNTIES if c not in ("金門縣", "連江縣")]
+        row = lambda *c: "<t:table-row>" + "".join(f"<t:table-cell><p>{x}</p></t:table-cell>" for x in c) + "</t:table-row>"
+        body = "".join(f'<t:table t:name="表{i}">' + row(f"表{i} {a}簡易生命表") + "".join(row(s) + row("0M", "0.003", v) + row("0", "0.004", "100000", v) + row("1", "0.001", "99600", v - 1)
+                       for s, v in (("全體", 80.1), ("男性", 77.2), ("女性", 83.3))) + "</t:table>" for i, a in enumerate(areas))
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            z.writestr("content.xml", f'<doc xmlns:t="{T}">{body}</doc>')
+        d = u.parse_life(b.getvalue())
+        self.assertEqual((len(d), d["嘉義市"]), (21, {"total": 80.1, "male": 77.2, "female": 83.3}))
 
 
 class EndToEnd(unittest.TestCase):
@@ -70,6 +101,11 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual((u.DATA / "housing.csv").read_bytes(), housing)
         self.assertEqual(self.rows("population.csv")[0]["elderly"], "144000")
         self.assertEqual(self.rows("rates.csv")[0], {"county": "新北市", "birth_rate": "4.8", "death_rate": "10.8"})
+        h = {(r["year"], r["county"]): r for r in self.rows("history.csv")}
+        self.assertEqual(h["2026", "南投縣"], {"year": "2026", "county": "南投縣", "population": "1000000", "elderly_share": "14.40", "birth_rate": "4.80", "death_rate": "10.80"})
+        self.assertEqual(h["2024", "南投縣"]["birth_rate"], "5.08")
+        a = self.rows("age.csv")
+        self.assertEqual((len(a), a[6]), (462, {"county": "新北市", "age": "30", "male": "856000", "female": "0"}))
 
     def test_waits_for_december(self):
         u.get = self.fake(11511)

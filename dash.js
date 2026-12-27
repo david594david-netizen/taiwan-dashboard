@@ -1,6 +1,7 @@
 // 讀取 data/*.csv，資料到齊後呼叫各圖表的繪圖函式。
 window.dash = (() => {
-  const names = ['population', 'births', 'rates', 'housing', 'income', 'nation', 'cpi_month', 'cpi_item', 'updates'];
+  const names = ['population', 'births', 'rates', 'housing', 'income', 'nation', 'cpi_month', 'cpi_item', 'updates',
+    'history', 'age', 'life', 'life_history', 'causes', 'unemployment', 'housing_history'];
   const data = {}, calcs = {}, draws = {};
   const get = id => {
     if (calcs[id]) {
@@ -12,7 +13,7 @@ window.dash = (() => {
   };
   const draw = (name, fn) => {
     if (fn) { draws[name] = fn; return; }
-    document.querySelectorAll(`[data-draw="${name}"]`).forEach(el => draws[name](el));
+    document.querySelectorAll(`[data-draw="${name}"]`).forEach(el => { if (!el.closest('[hidden]')) draws[name](el); });
   };
   const all = () => Object.keys(draws).forEach(n => draw(n));
   const start = async () => {
@@ -24,12 +25,12 @@ window.dash = (() => {
       } catch (e) {
         console.error(n, e);
         data[n] = {status: 'error', data: []};
-        document.getElementById('load-error').hidden = false;
+        if (n !== 'age') document.getElementById('load-error').hidden = false;
       }
     }));
     all();
     let w = innerWidth, t;
     addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; clearTimeout(t); t = setTimeout(all, 150); } });
   };
-  return {data: get, calc: (id, c) => { calcs[id] = c; }, draw, start};
+  return {data: get, calc: (id, c) => { calcs[id] = c; }, draw, all, start};
 })();
