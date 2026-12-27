@@ -472,7 +472,13 @@ def up_life(old):
     y = max(found)
     if y <= int(old[:4]):
         return None
-    d = parse_life(get(found[y]))
+    blob = get(found[y])
+    try:
+        d = parse_life(blob)
+    except ValueError:
+        for i, (name, rows) in enumerate(ods_tables(blob)):
+            print(f"  工作表 {name}：{rows[:9] if i < 3 else rows[:2]}（{len(rows)} 列）"[:900])
+        raise
     last = {r["county"]: r["total"] for r in read("life.csv")}
     if any(last.get(c) and abs(v["total"] - float(last[c])) > 3 for c, v in d.items()):
         raise ValueError("平均壽命與前一年差距過大")
