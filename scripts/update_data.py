@@ -215,6 +215,25 @@ def up_population(old):
     return ym_label(ym) + "底"
 
 
+def fill_elderly():
+    """歷年老人比率有空白的年份，向戶政司抓該年 12 月底資料補上。人口數須與既有數字相符才寫入。"""
+    hist = read("history.csv")
+    for y in sorted({r["year"] for r in hist if r["population"] and not r["elderly_share"]}):
+        d, _ = population(f"{int(y) - 1911}12")
+        d["全國"] = {k: sum(v[k] for v in d.values()) for k in ("people", "elderly")}
+        new = {c: f"{v['elderly'] / v['people'] * 100:.2f}" for c, v in d.items()}
+        for r in hist:
+            if r["year"] != y:
+                continue
+            c = r["county"]
+            if abs(int(r["population"]) - d[c]["people"]) > d[c]["people"] * 0.001:
+                raise ValueError(f"{y} 年{c}人口不符：{r['population']} / {d[c]['people']}")
+            if r["elderly_share"] and abs(float(r["elderly_share"]) - float(new[c])) > 0.02:
+                raise ValueError(f"{y} 年{c}老人比率不符：{r['elderly_share']} / {new[c]}")
+        upsert("history.csv", ["year", "county"], [{"year": y, "county": c, "elderly_share": s} for c, s in new.items()])
+        print(f"歷年老人比率：已補上 {y} 年", flush=True)
+
+
 def up_births(old):
     redo = any(not r["deaths"] for r in read("births.csv"))
     ym, d = newest(back(label_ym(old)) if redo else label_ym(old), vital_month)
@@ -556,6 +575,10 @@ def main():
             r["status"] = "抓取失敗，沿用舊資料"
             print(f"::warning::{r['item']} 抓取失敗，沿用舊資料：{e}")
     write("updates.csv", list(log.values()))
+    try:
+        fill_elderly()
+    except Exception as e:
+        print(f"::warning::歷年老人比率尚未補齊：{e}")
     return 1 if failed == len(JOBS) else 0
 
 
