@@ -46,12 +46,17 @@ def write(name, rows):
         w.writerows(rows)
 
 
-def get(url, tries=4):
-    err = None
+DEAD = set()  # 這次執行中連不上的主機，不再重試，以免整個流程卡住
+
+
+def get(url, tries=3):
+    err, host = None, urllib.parse.urlparse(url).hostname
+    if host in DEAD:
+        raise RuntimeError(f"{host} 連不上")
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=45) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
@@ -59,8 +64,11 @@ def get(url, tries=4):
             err = e
         except Exception as e:
             err = e
+            print(f"  {host} 第 {i + 1} 次連線失敗：{e!r}", flush=True)
         if i + 1 < tries:
             time.sleep(5 * (i + 1))
+    if not isinstance(err, urllib.error.HTTPError):
+        DEAD.add(host)
     raise RuntimeError(f"讀取失敗 {url}：{err!r}")
 
 
@@ -523,6 +531,7 @@ def main():
     failed = 0
     for key, fn in JOBS.items():
         r = log[key]
+        print(f"[{datetime.now(TAIPEI):%H:%M:%S}] {r['item']}", flush=True)
         keep = {p: p.read_bytes() for p in DATA.glob("*.csv")}
         try:
             new = fn(r["period"])
