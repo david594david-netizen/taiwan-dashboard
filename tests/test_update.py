@@ -51,16 +51,22 @@ class Parsers(unittest.TestCase):
         self.assertEqual((len(d), d[0][0], d[-1][0], d[-1][1]["全國"]), (12, "2015", "2026上半年", 3.3))
 
     def test_life(self):
+        # 版面與內政部 114 年檔案相同：各縣市生命表左右並排，每表 7 欄
         T = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
-        areas = ["全國", "臺灣地區"] + [c for c in u.COUNTIES if c not in ("金門縣", "連江縣")]
-        row = lambda *c: "<t:table-row>" + "".join(f"<t:table-cell><p>{x}</p></t:table-cell>" for x in c) + "</t:table-row>"
-        body = "".join(f'<t:table t:name="表{i}">' + row(f"表{i} {a}簡易生命表") + "".join(row(s) + row("0M", "0.003", v) + row("0", "0.004", "100000", v) + row("1", "0.001", "99600", v - 1)
-                       for s, v in (("全體", 80.1), ("男性", 77.2), ("女性", 83.3))) + "</t:table>" for i, a in enumerate(areas))
+        cell = lambda x: f"<t:table-cell><p>{x}</p></t:table-cell>"
+        line = lambda n, f: "<t:table-row>" + "".join(cell(x) for i in range(n) for x in (list(f(i)) + [""] * 7)[:7]) + "</t:table-row>"
+        def sheet(names, k0):
+            n, out = len(names), line(len(names), lambda i: [f"表{k0 + i} {names[i]}簡易生命表"]) + line(len(names), lambda i: ["民國114年"])
+            for s, v in (("全體", 80.1), ("男性", 77.2), ("女性", 83.3)):
+                out += line(n, lambda i: [s]) + line(n, lambda i: ["年齡", "死亡機率", "生存數", "死亡數", "定 常 人 口", "", "平均餘命"])
+                out += line(n, lambda i: ["0", "0.004", "100,000", "400", "99,650", "8,010,000", f"{v + i / 100:.2f}"]) + line(n, lambda i: ["1", "0.001", "99,600", "99", "99,550", "7,910,000", "79.00"])
+            return "<t:table>" + out + "</t:table>"
+        body = sheet(["全國", "全國(不含金門縣及連江縣)"], 1) + sheet([c for c in u.COUNTIES if c not in ("金門縣", "連江縣")], 3)
         b = io.BytesIO()
         with zipfile.ZipFile(b, "w") as z:
             z.writestr("content.xml", f'<doc xmlns:t="{T}">{body}</doc>')
         d = u.parse_life(b.getvalue())
-        self.assertEqual((len(d), d["嘉義市"]), (21, {"total": 80.1, "male": 77.2, "female": 83.3}))
+        self.assertEqual((len(d), d["全國"], d["臺北市"]), (21, {"total": 80.1, "male": 77.2, "female": 83.3}, {"total": 80.11, "male": 77.21, "female": 83.31}))
 
 
 class EndToEnd(unittest.TestCase):

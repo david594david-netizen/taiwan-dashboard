@@ -430,24 +430,25 @@ def ods_tables(blob):
 
 
 def parse_life(blob):
-    """讀每張生命表 0 歲那一列的平均餘命（最後一欄）。"""
+    """一張工作表內，各縣市的生命表左右並排，每表 7 欄，最後一欄是平均餘命。讀 0 歲那一列。"""
     out = {}
-    for name, rows in ods_tables(blob):
-        area = sex = None
-        for row in [[name], *rows]:
-            text = re.sub(r"\s", "", "".join(row)).replace("台", "臺")
-            hit = next((c for c in COUNTIES if c in text), "全國" if "全國" in text else None)
-            if hit:
-                area = hit
-            elif re.search("臺灣(地區|省)|福建省", text):
-                area = None
-            s = "male" if "男性" in text and "女性" not in text else "female" if "女性" in text and "男性" not in text else "total" if "全體" in text else None
-            sex = s or sex
-            cells = [c.replace(",", "") for c in row if c]
-            if area and sex and cells and cells[0] in ("0", "0歲"):
-                v = [float(c) for c in cells[1:] if re.fullmatch(r"\d+(\.\d+)?", c)]
-                if v and 60 < v[-1] < 95:
-                    out.setdefault(area, {}).setdefault(sex, v[-1])
+    for _, rows in ods_tables(blob):
+        starts, sex = {}, {}
+        for row in rows:
+            for i, cell in enumerate(row):
+                x = re.sub(r"\s", "", cell).replace("台", "臺")
+                if re.match(r"表\d+.*生命表$", x):
+                    sex.pop(i, None)
+                    starts[i] = None if "不含" in x else next((c for c in ["全國", *COUNTIES] if c in x), None)
+            for i, area in starts.items():
+                v = [re.sub(r"[\s,]", "", c) for c in row[i:i + 7]]
+                if not area or len(v) < 7:
+                    continue
+                for k, w in (("全體", "total"), ("男性", "male"), ("女性", "female")):
+                    if v[0].startswith(k):
+                        sex[i] = w
+                if v[0] in ("0", "0歲", "０") and i in sex and re.fullmatch(r"\d+(\.\d+)?", v[6]) and 60 < float(v[6]) < 95:
+                    out.setdefault(area, {}).setdefault(sex[i], float(v[6]))
     ok = {c: v for c, v in out.items() if len(v) == 3 and v["male"] < v["total"] < v["female"]}
     lost = [c for c in COUNTIES if c not in ok and c not in ("金門縣", "連江縣")]
     if lost:
